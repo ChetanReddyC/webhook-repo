@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Events Dashboard</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-out forwards',
+                        'slide-up': 'slideUp 0.3s ease-out forwards',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-950 text-slate-300 antialiased selection:bg-indigo-500/30 h-full">
+    <!-- Background Effects -->
+    <div class="fixed inset-0 z-[-1] overflow-hidden pointer-events-none">
+        <div class="absolute top-0 left-1/4 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-0 right-1/4 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl"></div>
+    </div>
+
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 min-h-full flex flex-col">
+        <header class="text-center mb-12 animate-fade-in relative">
+            <div
+                class="inline-flex items-center justify-center p-3 bg-slate-900/50 backdrop-blur-xl rounded-2xl border border-white/5 mb-6 ring-1 ring-white/10 shadow-2xl">
+                <!-- GitHub Icon -->
+                <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill-rule="evenodd"
+                        d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.158-1.11-1.158-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
+                        clip-rule="evenodd" />
+                </svg>
+            </div>
+            <h1 class="text-4xl md:text-5xl font-bold tracking-tight text-white mb-3">
+                Webhook <span
+                    class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-cyan-400">Events</span>
+            </h1>
+            <p class="text-slate-400 text-lg max-w-lg mx-auto">Real-time monitoring of your repository activities.</p>
+
+            <div class="mt-8 flex justify-center">
+                <div
+                    class="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-slate-900/50 border border-slate-800 backdrop-blur-sm group hover:border-slate-700 transition-colors">
+                    <span class="relative flex h-2.5 w-2.5">
+                        <span
+                            class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                    </span>
+                    <span class="text-sm font-medium text-slate-300">Live Updates</span>
+                    <span class="h-4 w-px bg-slate-700"></span>
+
+                    <!-- Countdown Micro-animation -->
+                    <div class="relative flex items-center justify-center w-6 h-6">
+                        <svg class="transform -rotate-90 w-6 h-6">
+                            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" fill="transparent"
+                                class="text-slate-800" />
+                            <circle id="countdown-ring" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"
+                                fill="transparent" class="text-indigo-400 transition-all duration-100 ease-linear"
+                                stroke-dasharray="62.83" stroke-dashoffset="0" />
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center overflow-hidden">
+                            <span id="countdown-text" class="text-[10px] font-bold font-mono text-slate-300">15</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div
+                class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[300px] bg-indigo-500/20 blur-[100px] rounded-full -z-10 pointer-events-none">
+            </div>
+        </header>
+
+        <main id="events-container" class="space-y-4 flex-grow relative z-10 transition-all">
+            <!-- Loading State -->
+            <div class="flex flex-col items-center justify-center py-20 text-slate-500 animate-pulse">
+                <svg class="w-12 h-12 mb-4 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                        d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+                </svg>
+                <p>Establishing connection...</p>
+            </div>
+        </main>
+
+        <footer class="mt-20 py-6 text-center text-slate-600 text-sm border-t border-slate-800/50">
+            <p>&copy; 2026 TechStaX. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <script>
+        const ICONS = {
+            'PUSH': `<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" /></svg>`,
+            'PULL_REQUEST': `<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" /></svg>`,
+            'MERGE': `<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" /></svg>`,
+            'DEFAULT': `<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`
+        };
+
+        const STYLES = {
+            'PUSH': 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
+            'PULL_REQUEST': 'bg-purple-500/10 text-purple-400 border-purple-500/20',
+            'MERGE': 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20',
+            'DEFAULT': 'bg-slate-700/50 text-slate-400 border-slate-600/30'
+        };
+
+        function formatMessage(event) {
+            const author = `<span class="font-semibold text-white hover:underline cursor-pointer transition-colors hover:text-indigo-400">${event.author}</span>`;
+            const fromBranch = event.from_branch ? `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium font-mono bg-slate-800 text-slate-300 border border-slate-700 mx-1">${event.from_branch}</span>` : '';
+            const toBranch = `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium font-mono bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 mx-1">${event.to_branch}</span>`;
+
+            if (event.action === 'PUSH') {
+                return `${author} pushed to ${toBranch}`;
+            } else if (event.action === 'PULL_REQUEST') {
+                return `${author} opened PR from ${fromBranch} to ${toBranch}`;
+            } else if (event.action === 'MERGE') {
+                return `${author} merged ${fromBranch} into ${toBranch}`;
+            }
+            return `${author} performed ${event.action}`;
+        }
+
+        // Countdown Logic
+        const POLL_INTERVAL = 15000;
+        let lastFetchTime = Date.now();
+        let lastSeconds = -1;
+
+        function updateCountdown() {
+            const now = Date.now();
+            const elapsed = now - lastFetchTime;
+            const remaining = Math.max(0, POLL_INTERVAL - elapsed);
+            const percentage = remaining / POLL_INTERVAL;
+            const seconds = Math.ceil(remaining / 1000);
+
+            // Update Ring
+            const ring = document.getElementById('countdown-ring');
+            const circumference = 62.83; // 2 * pi * 10
+            const dashOffset = circumference * (1 - percentage);
+
+            if (ring) {
+                ring.style.strokeDashoffset = dashOffset;
+            }
+
+            // Update Text with minimal animation
+            const textEl = document.getElementById('countdown-text');
+            if (textEl && seconds !== lastSeconds) {
+                // Animate change
+                textEl.style.transition = 'none';
+                textEl.style.opacity = '0';
+                textEl.style.transform = 'translateY(5px)';
+
+                requestAnimationFrame(() => {
+                    textEl.innerText = seconds;
+
+                    requestAnimationFrame(() => {
+                        textEl.style.transition = 'all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                        textEl.style.opacity = '1';
+                        textEl.style.transform = 'translateY(0)';
+                    });
+                });
+
+                lastSeconds = seconds;
+            }
+
+            requestAnimationFrame(updateCountdown);
+        }
+
+        function fetchEvents() {
+            lastFetchTime = Date.now(); // Reset timer on fetch start
+
+            fetch('/webhook/events')
+                .then(response => response.json())
+                .then(data => {
+                    const container = document.getElementById('events-container');
+
+                    if (data.length === 0) {
+                        container.innerHTML = `
+                            <div class="flex flex-col items-center justify-center py-20 text-slate-500 bg-slate-900/30 rounded-2xl border border-dashed border-slate-800">
+                                <div class="p-4 bg-slate-900/50 rounded-full mb-4">
+                                    <svg class="w-8 h-8 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+                                    </svg>
+                                </div>
+                                <p class="text-lg font-medium text-slate-400">No events found</p>
+                                <p class="text-sm mt-1">Waiting for webhook activity...</p>
+                            </div>
+                        `;
+                        return;
+                    }
+
+                    // Only update if content changed or first load to avoid jitter? 
+                    // For now, simpler re-render is fine for this demo scope.
+                    container.innerHTML = data.map((event, index) => {
+                        const icon = ICONS[event.action] || ICONS['DEFAULT'];
+                        const style = STYLES[event.action] || STYLES['DEFAULT'];
+                        const delay = index * 100; // Stagger effect
+
+                        return `
+                        <div class="group relative bg-slate-900/40 hover:bg-slate-900/60 border border-white/5 hover:border-indigo-500/30 rounded-xl p-5 transition-all duration-300 animate-slide-up backdrop-blur-sm shadow-sm hover:shadow-lg hover:shadow-indigo-500/5" style="animation-delay: ${delay}ms">
+                            <div class="flex items-start gap-4">
+                                <div class="flex-shrink-0 mt-1">
+                                    <div class="p-2 rounded-lg ${style} bg-opacity-10 dark:bg-opacity-20">
+                                        ${icon}
+                                    </div>
+                                </div>
+                                
+                                <div class="flex-grow min-w-0">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-xs font-bold tracking-wider uppercase opacity-75 ${event.action === 'PUSH' ? 'text-emerald-400' : event.action === 'PULL_REQUEST' ? 'text-purple-400' : 'text-indigo-400'}">
+                                                ${event.action.replace('_', ' ')}
+                                            </span>
+                                        </div>
+                                        <span class="text-xs text-slate-500 font-mono whitespace-nowrap">${event.timestamp}</span>
+                                    </div>
+                                    
+                                    <div class="text-slate-300 text-sm leading-relaxed">
+                                        ${formatMessage(event)}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `}).join('');
+                })
+                .catch(err => {
+                    console.error('Error fetching events:', err);
+                    const container = document.getElementById('events-container');
+                    container.innerHTML = `
+                        <div class="bg-red-500/10 border border-red-500/20 text-red-400 p-4 rounded-xl text-center">
+                            <p class="font-medium">Connection Lost</p>
+                            <p class="text-sm opacity-75 mt-1">Failed to fetch events. Retrying...</p>
+                        </div>
+                    `;
+                });
+        }
+
+        setInterval(fetchEvents, POLL_INTERVAL);
+        fetchEvents();
+        updateCountdown(); // Start animation loop
+    </script>
+</body>
+
+</html>
